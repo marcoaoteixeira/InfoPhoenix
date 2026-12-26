@@ -5,6 +5,7 @@ using Microsoft.Win32;
 using Nameless.InfoPhoenix.Tray.Data;
 using Nameless.InfoPhoenix.Tray.Logging;
 using Nameless.InfoPhoenix.Tray.Resources;
+using Nameless.InfoPhoenix.Tray.Updates;
 using Nameless.InfoPhoenix.Tray.Web;
 using Serilog;
 
@@ -23,10 +24,12 @@ internal sealed class TrayApplicationContext : ApplicationContext {
     private readonly ILogger _logger;
     private readonly NotifyIcon _notifyIcon;
     private readonly AppPaths _paths;
+    private readonly IUpdater _updater;
     private readonly WebProcess _webProcess;
 
-    public TrayApplicationContext(string webPath, AppPaths paths, IDesktop desktop, ILogger logger) {
+    public TrayApplicationContext(string webPath, AppPaths paths, IDesktop desktop, IUpdater updater, ILogger logger) {
         _desktop = desktop;
+        _updater = updater;
         _logger = logger;
         _paths = paths;
         _webProcess = new WebProcess(webPath);
@@ -39,6 +42,8 @@ internal sealed class TrayApplicationContext : ApplicationContext {
         menu.Items.Add(Strings.TrayOpen, image: null, (_, _) => OpenWeb());
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add(logs);
+        menu.Items.Add(Strings.TrayUpdate, image: null,
+                       (_, _) => RunAlone(UpdateAsync, Strings.UpdateCheckFailed, "Could not check for updates."));
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add(Strings.TrayBackup, image: null,
                        (_, _) => RunAlone(BackUpDatabaseAsync, Strings.BackupFailed, "Could not back up the database."));
@@ -61,6 +66,13 @@ internal sealed class TrayApplicationContext : ApplicationContext {
         };
 
         SystemEvents.SessionEnding += OnSessionEnding;
+    }
+
+    /// <summary>
+    ///     Starts the Web and says whether the update to <paramref name="version" /> was installed.
+    /// </summary>
+    public void ReportUpdate(string version) {
+        RunAlone(() => ReportUpdateAsync(version), UpdateFailedText(), "Could not report the update.");
     }
 
     protected override void ExitThreadCore() {
@@ -215,6 +227,120 @@ internal sealed class TrayApplicationContext : ApplicationContext {
         return await RestartWebAsync(wasRunning, text, icon, "backup");
     }
 
+    // Saves the database in "backups", before an operation that may change it. Nothing is done when there is none.
+    private async Task SaveDatabaseAsync(string operation) {
+        if (!File.Exists(_paths.DatabasePath)) {
+            return;
+        }
+
+        Directory.CreateDirectory(_paths.BackupsDirectory);
+        var saved = await Task.Run(() => DatabaseBackup.Create(_paths.DatabasePath, _paths.BackupsDirectory));
+        _logger.Information("Database saved to {Path} before the {Operation:l}.", saved, operation);
+    }
+
+    // The order of the steps keeps the database safe from the new version: see docs/plans/73-tray-updates.md.
+    private async Task<Outcome?> UpdateAsync() {
+        if (_updater.InstalledVersion is not { } installed) {
+            _logger.Information("Updates are not available: InfoPhoenix was not installed with the installer.");
+
+            return new Outcome(Strings.UpdateNotAvailable, MessageBoxIcon.Information, OpenPage: false);
+        }
+
+        _logger.Information("Checking for updates.");
+        // A failure of the check is shown by RunAlone.
+        var version = await _updater.CheckAsync();
+
+        if (version is null) {
+            _logger.Information("InfoPhoenix is up to date.");
+            var upToDate = string.Format(CultureInfo.CurrentCulture, Strings.UpdateUpToDate, installed);
+
+            return new Outcome(upToDate, MessageBoxIcon.Information, OpenPage: false);
+        }
+
+        _logger.Information("Installed version {Installed:l}; found version {Version:l}.", installed, version);
+
+        if (!_desktop.Confirm(string.Format(CultureInfo.CurrentCulture, Strings.UpdateConfirm, installed, version))) {
+            _logger.Information("The update was refused.");
+
+            return null;
+        }
+
+        // With the Web still running: a download that fails or is cancelled changes nothing.
+        try {
+            _logger.Information("Downloading the version {Version:l}.", version);
+            await _desktop.ShowProgress(string.Format(CultureInfo.CurrentCulture, Strings.UpdateDownloading, version),
+                                        _updater.DownloadAsync);
+            _logger.Information("Version {Version:l} downloaded.", version);
+        }
+        catch (OperationCanceledException) {
+            _logger.Information("The download of the update was cancelled.");
+
+            return null;
+        }
+        catch (Exception exception) {
+            _logger.Error(exception, "Could not download the update.");
+
+            return new Outcome(Strings.UpdateDownloadFailed, MessageBoxIcon.Error, OpenPage: false);
+        }
+
+        // Windows is closing the Tray: an update must not start now.
+        if (!_notifyIcon.Visible) {
+            return null;
+        }
+
+        var wasRunning = _webProcess.IsRunning;
+        _notifyIcon.Text = Strings.UpdateInProgressIcon;
+        Notify(Strings.UpdateInProgress, ToolTipIcon.Info);
+        await StopWebAsync();
+
+        try {
+            await SaveDatabaseAsync("update");
+        }
+        catch (Exception exception) {
+            _logger.Error(exception, "Could not save the database before the update.");
+
+            return await RestartWebAsync(wasRunning, Strings.UpdateNotSaved, MessageBoxIcon.Error, "update");
+        }
+
+        try {
+            _logger.Information("Installing the version {Version:l}.", version);
+            _updater.InstallAfterExit();
+        }
+        catch (Exception exception) {
+            _logger.Error(exception, "Could not install the update.");
+
+            return await RestartWebAsync(wasRunning, UpdateFailedText(), MessageBoxIcon.Error, "update");
+        }
+
+        // The installation waits for the Tray to end.
+        Close();
+
+        return null;
+    }
+
+    // The new version, or the old one when the update failed: both are started with the version that was to be installed.
+    private async Task<Outcome?> ReportUpdateAsync(string version) {
+        string text;
+        var icon = MessageBoxIcon.Information;
+
+        if (version == _updater.InstalledVersion) {
+            _logger.Information("InfoPhoenix was updated to {Version:l}.", version);
+            text = string.Format(CultureInfo.CurrentCulture, Strings.UpdateSucceeded, _updater.InstalledVersion);
+        }
+        else {
+            _logger.Warning("The update to {Version:l} was not installed. See {Path:l}.", version,
+                            @"%LOCALAPPDATA%\velopack\velopack_Nameless.InfoPhoenix.log");
+            text = UpdateFailedText();
+            icon = MessageBoxIcon.Error;
+        }
+
+        return await RestartWebAsync(wasRunning: true, text, icon, "update");
+    }
+
+    private string UpdateFailedText() {
+        return string.Format(CultureInfo.CurrentCulture, Strings.UpdateFailed, _updater.InstalledVersion);
+    }
+
     // The order of the steps is what keeps the previous database: see docs/plans/66-tray-restore.md.
     private async Task<Outcome?> RestoreDatabaseAsync() {
         Directory.CreateDirectory(_paths.BackupsDirectory);
@@ -245,11 +371,7 @@ internal sealed class TrayApplicationContext : ApplicationContext {
         await StopWebAsync();
 
         try {
-            if (File.Exists(database)) {
-                Directory.CreateDirectory(_paths.BackupsDirectory);
-                var saved = await Task.Run(() => DatabaseBackup.Create(database, _paths.BackupsDirectory));
-                _logger.Information("Database saved to {Path} before the restore.", saved);
-            }
+            await SaveDatabaseAsync("restore");
         }
         catch (Exception exception) {
             _logger.Error(exception, "Could not save the database before the restore.");
@@ -357,8 +479,9 @@ internal sealed class TrayApplicationContext : ApplicationContext {
 
             var url = await _webProcess.GetUrlAsync();
 
-            // "Fechar", a backup or a restore was chosen while the Web was starting: it is about to stop. The text of the icon, not
-            // the menu: the menu is also disabled while the folder is asked, and after "Cancelar" the page must open.
+            // "Fechar", a backup, a restore or an update was chosen while the Web was starting: it is about to stop. The
+            // text of the icon, not the menu: the menu is also disabled while the folder is asked, and after "Cancelar" the
+            // page must open.
             if (!_notifyIcon.Visible || _notifyIcon.Text != IdleText) {
                 return;
             }

@@ -302,6 +302,7 @@ public sealed partial class TrayApplicationContextTests {
     [InlineData("Abrir InfoPhoenix")]
     [InlineData("Fazer backup do banco de dados")]
     [InlineData("Restaurar banco de dados")]
+    [InlineData("Verificar atualizações")]
     public void WhenARestoreWasNotFinished_ThenItIsUndoneBeforeAnythingElse(string item) {
         // arrange: the fake records what is there when it starts
         using var fake = CreateRestoreWeb($"if exist \"{Previous}\" echo x>\"%~dp0unfinished\"");
@@ -318,6 +319,11 @@ public sealed partial class TrayApplicationContextTests {
             opened.Add(Marker(_paths.DatabasePath));
 
             return null;
+        };
+        _updater.CheckResult = () => {
+            opened.Add(Marker(_paths.DatabasePath));
+
+            return Task.FromResult<string?>(null);
         };
 
         // act
@@ -358,6 +364,7 @@ public sealed partial class TrayApplicationContextTests {
     [InlineData("Abrir InfoPhoenix")]
     [InlineData("Fazer backup do banco de dados")]
     [InlineData("Restaurar banco de dados")]
+    [InlineData("Verificar atualizações")]
     public void WhenAnUnfinishedRestoreCannotBeUndone_ThenNothingElseIsDone(string item) {
         // arrange
         using var fake = CreateRestoreWeb();
@@ -376,6 +383,7 @@ public sealed partial class TrayApplicationContextTests {
         Assert.Equal(0, fake.Starts);
         Assert.Empty(_desktop.FolderRequests);
         Assert.Empty(_desktop.FileRequests);
+        Assert.Empty(_updater.Calls);
         Assert.Empty(_desktop.Opened);
         Assert.False(Directory.Exists(_paths.BackupsDirectory));
         Assert.Equal(bytes, File.ReadAllBytes(Previous));

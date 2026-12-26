@@ -152,7 +152,8 @@ public sealed class RealWebProcessTests : IDisposable {
         // arrange: the Tray's folders come from the value the Web receives in the variable
         var paths = new AppPaths(_dataDirectory);
         var desktop = new FakeDesktop { ChooseFolderResult = folder => folder };
-        using var context = new TrayApplicationContext(FindWebExecutable(), paths, desktop, Logger.None);
+        using var context = new TrayApplicationContext(FindWebExecutable(), paths, desktop, new FakeUpdater(),
+                                                       Logger.None);
         var menu = ((NotifyIcon)typeof(TrayApplicationContext)
                                 .GetField("_notifyIcon", BindingFlags.Instance | BindingFlags.NonPublic)!
                                 .GetValue(context)!).ContextMenuStrip!;
@@ -196,7 +197,8 @@ public sealed class RealWebProcessTests : IDisposable {
             ConfirmResult = _ => true
         };
         desktop.ChooseFileResult = () => Assert.Single(Directory.GetFiles(chosen));
-        using var context = new TrayApplicationContext(FindWebExecutable(), paths, desktop, Logger.None);
+        using var context = new TrayApplicationContext(FindWebExecutable(), paths, desktop, new FakeUpdater(),
+                                                       Logger.None);
         Click(context, "Abrir InfoPhoenix");
         TrayApplicationContextTests.PumpUntil(() => desktop.Opened.Count == 1);
 
@@ -236,7 +238,8 @@ public sealed class RealWebProcessTests : IDisposable {
         var paths = new AppPaths(_dataDirectory);
         var backup = CreateOldBackup(problem);
         var desktop = new FakeDesktop { ChooseFileResult = () => backup, ConfirmResult = _ => true };
-        using var context = new TrayApplicationContext(FindWebExecutable(), paths, desktop, Logger.None);
+        using var context = new TrayApplicationContext(FindWebExecutable(), paths, desktop, new FakeUpdater(),
+                                                       Logger.None);
         Click(context, "Abrir InfoPhoenix");
         TrayApplicationContextTests.PumpUntil(() => desktop.Opened.Count == 1);
         AddCollection(paths, "Atual", Path.Combine(_dataDirectory, "docs"), "a.txt", text: null);
@@ -258,7 +261,8 @@ public sealed class RealWebProcessTests : IDisposable {
         var paths = new AppPaths(_dataDirectory);
         var backup = CreateOldBackup("");
         var desktop = new FakeDesktop { ChooseFileResult = () => backup, ConfirmResult = _ => true };
-        using var context = new TrayApplicationContext(FindWebExecutable(), paths, desktop, Logger.None);
+        using var context = new TrayApplicationContext(FindWebExecutable(), paths, desktop, new FakeUpdater(),
+                                                       Logger.None);
 
         // act
         Click(context, "Restaurar banco de dados");

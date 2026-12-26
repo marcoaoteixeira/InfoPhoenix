@@ -2,6 +2,14 @@ namespace Nameless.InfoPhoenix.Tray;
 
 public class ProgramTests {
     [Theory]
+    [InlineData(new[] { "--updated", "1.2.0" }, "1.2.0")]
+    [InlineData(new string[0], null)]
+    [InlineData(new[] { "--updated" }, null)]
+    public void UpdatedVersion_ThenReadsWhatTheTrayOfThePreviousVersionGave(string[] args, string? expected) {
+        Assert.Equal(expected, Program.UpdatedVersion(args));
+    }
+
+    [Theory]
     [InlineData(null)]
     [InlineData(" ")]
     public void ResolveWebPath_WhenNotConfigured_ThenUsesTheWebNextToTheTray(string? configuredPath) {
