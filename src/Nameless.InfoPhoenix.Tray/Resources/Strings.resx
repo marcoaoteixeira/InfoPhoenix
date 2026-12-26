@@ -101,5 +101,6 @@ Verifique se há espaço livre. Os detalhes estão em "Ver logs da aplicação",
   <data name="Update_Failed" xml:space="preserve"><value>Não foi possível instalar a atualização. O InfoPhoenix continua na versão {0}, com os mesmos dados.
 
 Tente de novo mais tarde. Os detalhes estão em "Ver logs da aplicação", "Tray".</value></data>
+  <data name="Update_PagesReopen" xml:space="preserve"><value>Uma nova página será aberta ao fechar esta mensagem. Se havia páginas do InfoPhoenix abertas, feche-as: elas pararam de funcionar.</value></data>
   <data name="Update_Succeeded" xml:space="preserve"><value>O InfoPhoenix foi atualizado para a versão {0}.</value></data>
 </root>

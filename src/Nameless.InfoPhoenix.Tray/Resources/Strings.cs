@@ -104,5 +104,7 @@ internal static class Strings {
 
     public static string UpdateFailed => Manager.GetString("Update_Failed")!;
 
+    public static string UpdatePagesReopen => Manager.GetString("Update_PagesReopen")!;
+
     public static string UpdateSucceeded => Manager.GetString("Update_Succeeded")!;
 }

@@ -35,6 +35,10 @@ public sealed partial class TrayApplicationContextTests {
 
     private const string UpdateSucceededText = "O InfoPhoenix foi atualizado para a versão 1.2.0.";
 
+    private const string UpdatePagesReopenText =
+        "\n\nUma nova página será aberta ao fechar esta mensagem. Se havia páginas do InfoPhoenix abertas, feche-as: " +
+        "elas pararam de funcionar.";
+
     private readonly FakeUpdater _updater = new();
 
     [Theory]
@@ -392,7 +396,7 @@ public sealed partial class TrayApplicationContextTests {
         PumpUntil(() => _desktop.Opened.Count == 1);
 
         // assert
-        Assert.Equal([(text + PagesReopenText, icon)], _desktop.Messages);
+        Assert.Equal([(text + UpdatePagesReopenText, icon)], _desktop.Messages);
         Assert.Equal(0, openedBeforeTheMessage);
         PumpUntil(() => fake.Starts == 1);
         Assert.Contains(log, ReadTrayLog(), StringComparison.Ordinal);

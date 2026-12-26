@@ -165,7 +165,7 @@ if (args is ["--updated", var version]) {
 - After the download: `if (!_notifyIcon.Visible) { return null; }`. Windows is closing the Tray, and an update must not start then.
 - One `try` around steps 6 and 7 is not enough: they have different messages.
 - After `InstallAfterExit()`: `Close()`, return `null`. The Web is already stopped, so the Tray ends at once.
-- `ReportUpdate`: `RunAlone`, with `RestartWebAsync(wasRunning: true, text, icon, "update")`. The text shows `InstalledVersion`, never the argument.
+- `ReportUpdate`: `RunAlone`, with `RestartWebAsync(wasRunning: true, text, icon, "update", Strings.UpdatePagesReopen)`. The text shows `InstalledVersion`, never the argument.
 
 **Log**, one line each: check started; up to date, or versions installed and found; refused; download started, finished, cancelled; database saved to {Path}; installing {Version}; updated to {Version}, or
 "the update to {Version} was not installed". Failures with the exception. The details of `Update.exe` are in `%LOCALAPPDATA%\velopack\velopack_Nameless.InfoPhoenix.log`, which Velopack writes by itself: name it in the log of the last failure.
@@ -190,8 +190,9 @@ download). An incomplete file is deleted by the next download.
 | `Update_NotSaved` | O InfoPhoenix não foi atualizado, porque não foi possível salvar antes uma cópia do banco de dados na pasta "backups". Nada foi alterado.⏎⏎Verifique se há espaço livre. Os detalhes estão em "Ver logs da aplicação", "Tray". |
 | `Update_Failed` | Não foi possível instalar a atualização. O InfoPhoenix continua na versão {0}, com os mesmos dados.⏎⏎Tente de novo mais tarde. Os detalhes estão em "Ver logs da aplicação", "Tray". |
 | `Update_Succeeded` | O InfoPhoenix foi atualizado para a versão {0}. |
+| `Update_PagesReopen` | Uma nova página será aberta ao fechar esta mensagem. Se havia páginas do InfoPhoenix abertas, feche-as: elas pararam de funcionar. |
 
-⏎ is a line break. `Update_Failed` is used in steps 7 and 10. `Update_CheckFailed` is the failure text given to `RunAlone`, so the check needs no `try` of its own; every later step has one. `RestartWebAsync` adds `Backup_PagesReopen` or `Backup_WebNotRestarted`.
+⏎ is a line break. `Update_Failed` is used in steps 7 and 10. `Update_CheckFailed` is the failure text given to `RunAlone`, so the check needs no `try` of its own; every later step has one. `RestartWebAsync` adds `Backup_PagesReopen` or `Backup_WebNotRestarted`; in step 10 it adds `Update_PagesReopen` instead of `Backup_PagesReopen`, because the new Tray does not know whether any page was open.
 Icons: Information; Error for a failure. `Update_Confirm` uses `IDesktop.Confirm`, where "Cancelar" is the default button.
 
 Menu: Abrir InfoPhoenix · ─ · Ver logs da aplicação · **Verificar atualizações** · ─ · Fazer backup do banco de dados · Restaurar banco de dados · ─ · Fechar.

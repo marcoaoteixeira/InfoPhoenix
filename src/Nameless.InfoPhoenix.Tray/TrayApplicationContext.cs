@@ -174,7 +174,8 @@ internal sealed class TrayApplicationContext : ApplicationContext {
     }
 
     // Starts the Web again if it was running, and says in the message what became of its pages.
-    private async Task<Outcome> RestartWebAsync(bool wasRunning, string text, MessageBoxIcon icon, string operation) {
+    private async Task<Outcome> RestartWebAsync(bool wasRunning, string text, MessageBoxIcon icon, string operation,
+                                                string? pagesText = null) {
         if (!wasRunning) {
             return new Outcome(text, icon, OpenPage: false);
         }
@@ -183,7 +184,7 @@ internal sealed class TrayApplicationContext : ApplicationContext {
             await _webProcess.GetUrlAsync();
 
             // The pages that were open point to the port of the Web that was stopped.
-            return new Outcome(text + "\n\n" + Strings.BackupPagesReopen, icon, OpenPage: true);
+            return new Outcome(text + "\n\n" + (pagesText ?? Strings.BackupPagesReopen), icon, OpenPage: true);
         }
         catch (Exception exception) {
             _logger.Error(exception, "Could not start the Web again after the {Operation:l}.", operation);
@@ -334,7 +335,8 @@ internal sealed class TrayApplicationContext : ApplicationContext {
             icon = MessageBoxIcon.Error;
         }
 
-        return await RestartWebAsync(wasRunning: true, text, icon, "update");
+        // This Tray does not know whether any page was open before the update.
+        return await RestartWebAsync(wasRunning: true, text, icon, "update", Strings.UpdatePagesReopen);
     }
 
     private string UpdateFailedText() {
