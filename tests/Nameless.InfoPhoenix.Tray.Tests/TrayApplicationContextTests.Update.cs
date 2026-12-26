@@ -87,6 +87,7 @@ public sealed partial class TrayApplicationContextTests {
     [Fact]
     public void Update_WhenTheUserRefuses_ThenNothingIsDownloaded() {
         // arrange
+        CreateDatabase();
         using var fake = new FakeWeb(NothingListens, FakeWeb.Wait);
         using var context = CreateContext(fake.ExecutablePath);
         var webProcess = StartWeb(context);
@@ -109,6 +110,7 @@ public sealed partial class TrayApplicationContextTests {
         Assert.Empty(_desktop.Messages);
         Assert.Empty(_desktop.Balloons);
         Assert.Same(process, ProcessOf(webProcess));
+        Assert.False(Directory.Exists(_paths.BackupsDirectory));
         Assert.Contains("The update was refused.", ReadTrayLog(), StringComparison.Ordinal);
         AssertIdle(context);
     }
@@ -142,6 +144,11 @@ public sealed partial class TrayApplicationContextTests {
         Assert.Empty(_desktop.Balloons);
         Assert.Contains(cancelled ? "The download of the update was cancelled." : "[ERR] Could not download the update.",
                         ReadTrayLog(), StringComparison.Ordinal);
+
+        if (!cancelled) {
+            Assert.Contains("HttpIOException: Cut.", ReadTrayLog(), StringComparison.Ordinal);
+        }
+
         AssertIdle(context);
     }
 
@@ -186,6 +193,10 @@ public sealed partial class TrayApplicationContextTests {
         Assert.Equal([("Atualizando o InfoPhoenix. Ele fechará por alguns instantes. Uma mensagem avisará quando terminar.",
                        ToolTipIcon.Info)], _desktop.Balloons);
         var log = ReadTrayLog();
+        Assert.Contains("Checking for updates.", log, StringComparison.Ordinal);
+        Assert.Contains("Installed version 1.2.0; found version 1.3.0.", log, StringComparison.Ordinal);
+        Assert.Contains("Downloading the version 1.3.0.", log, StringComparison.Ordinal);
+        Assert.Contains("Version 1.3.0 downloaded.", log, StringComparison.Ordinal);
         Assert.All(copies, copy => Assert.Contains($"Database saved to {copy} before the update.", log,
                                                    StringComparison.Ordinal));
         Assert.Contains("Installing the version 1.3.0.", log, StringComparison.Ordinal);
@@ -344,6 +355,24 @@ public sealed partial class TrayApplicationContextTests {
 
         // assert
         Assert.Equal([(UpToDateText, MessageBoxIcon.Information)], _desktop.Messages);
+    }
+
+    [Fact]
+    public void Update_WhileTheWebIsStartingAndTheUpdateStopsIt_ThenOnlyTheNewPageOpens() {
+        // arrange
+        using var fake = new FakeWeb(SlowStart, NothingListens, FakeWeb.Wait);
+        using var context = CreateContext(fake.ExecutablePath);
+        OfferNewVersion();
+        _updater.OnInstall = () => throw new InvalidOperationException("No Update.exe.");
+        Click(context, "Abrir InfoPhoenix");
+
+        // act
+        Update(context);
+
+        // assert
+        PumpUntil(() => _desktop.Opened.Count > 0); // the page opens after the menu is enabled again
+        Assert.Single(_desktop.Opened);
+        PumpUntil(() => fake.Starts == 2);
     }
 
     [Theory]
