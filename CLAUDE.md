@@ -122,6 +122,9 @@ two projects, but the lessons still apply:
   same version and share one copy of .NET. Use `UpdateManager`; do not download and run the `.msi`: with Velopack
   1.2.161, a newer `.msi` over an older one can leave a ghost entry in the installed programs after a later uninstall
   (velopack#1004).
+  The Tray never installs a downloaded package without first copying the database to `backups`, so it starts Velopack
+  with `SetAutoApplyOnStartup(false)`. The argument `--updated <version>`, which it gives to the Tray that starts after
+  an update (or after a failed one), is a contract between versions: it must stay.
 - **Install layout**:
 
   ```

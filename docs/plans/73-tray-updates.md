@@ -122,7 +122,7 @@ var progress = new Progress<int>(percent => bar.Value = percent);
 var task = Task.CompletedTask;
 
 page.Created += async (_, _) => {
-    task = operation(progress, cancellation.Token);
+    task = Run();                      // Run awaits the operation: one that throws at once must also close the window
     await Task.WhenAny(task);          // its failure is thrown below
     page.BoundDialog?.Close();
 };
@@ -136,7 +136,15 @@ if (!task.IsCompleted) {
 await task;
 // Velopack can finish the package after the cancellation, without an exception.
 cancellation.Token.ThrowIfCancellationRequested();
+
+return;
+
+async Task Run() {
+    await operation(progress, cancellation.Token);
+}
 ```
+
+Tried with the `Desktop.cs` of the Tray in a throwaway program: the window closes when the operation ends or fails at once, also when it throws synchronously; a report of progress after it is closed does nothing.
 
 `Main(string[] args)`:
 
