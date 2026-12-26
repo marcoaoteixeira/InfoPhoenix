@@ -14,7 +14,8 @@ internal static class Program {
     [STAThread]
     private static void Main() {
         // First: the installer also runs the Tray with "--veloapp-*" arguments, and then this call ends the process.
-        VelopackApp.Build().Run();
+        // A downloaded update is only installed by the Tray, after the copy of the database.
+        VelopackApp.Build().SetAutoApplyOnStartup(false).Run();
 
         ApplicationConfiguration.Initialize();
 
