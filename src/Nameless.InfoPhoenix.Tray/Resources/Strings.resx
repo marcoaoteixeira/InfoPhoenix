@@ -72,4 +72,5 @@ Para restaurar, use "Restaurar banco de dados" outra vez. Se a pesquisa não enc
   <data name="Restore_UndoFailed" xml:space="preserve"><value>A restauração falhou, e ainda não foi possível voltar aos dados de antes dela. O InfoPhoenix tentará de novo quando você clicar em "Abrir InfoPhoenix".
 
 Os detalhes estão em "Ver logs da aplicação", "Tray".</value></data>
+  <data name="Update_Cancel" xml:space="preserve"><value>Cancelar</value></data>
 </root>

@@ -79,4 +79,6 @@ internal static class Strings {
     public static string RestoreUndone => Manager.GetString("Restore_Undone")!;
 
     public static string RestoreUndoFailed => Manager.GetString("Restore_UndoFailed")!;
+
+    public static string UpdateCancel => Manager.GetString("Update_Cancel")!;
 }

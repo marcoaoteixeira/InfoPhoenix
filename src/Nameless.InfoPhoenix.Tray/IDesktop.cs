@@ -25,6 +25,12 @@ internal interface IDesktop {
     void ShowMessage(string text, MessageBoxIcon icon);
 
     /// <summary>
+    ///     Shows a window with the progress of an operation until it ends.
+    ///     <see cref="OperationCanceledException" /> when the user cancels it.
+    /// </summary>
+    Task ShowProgress(string text, Func<IProgress<int>, CancellationToken, Task> operation);
+
+    /// <summary>
     ///     Shows a balloon of the tray icon.
     /// </summary>
     void Notify(NotifyIcon icon, string text, ToolTipIcon kind);

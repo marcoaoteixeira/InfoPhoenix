@@ -16,6 +16,13 @@ internal sealed class FakeDesktop : IDesktop {
 
     public List<(string Title, string InitialFolder)> FolderRequests { get; } = [];
 
+    /// <summary>
+    ///     The user cancels the progress window: the operation gets a token that is already cancelled.
+    /// </summary>
+    public bool CancelDownload { get; set; }
+
+    public List<string> Progresses { get; } = [];
+
     public List<(string Text, MessageBoxIcon Icon)> Messages { get; } = [];
 
     public List<string> Opened { get; } = [];
@@ -42,6 +49,14 @@ internal sealed class FakeDesktop : IDesktop {
         // The resx keeps the line breaks of the checkout.
         Messages.Add((text.ReplaceLineEndings("\n"), icon));
         OnShowMessage();
+    }
+
+    public async Task ShowProgress(string text, Func<IProgress<int>, CancellationToken, Task> operation) {
+        Progresses.Add(text);
+        var token = new CancellationToken(CancelDownload);
+
+        await operation(new Progress<int>(), token);
+        token.ThrowIfCancellationRequested();
     }
 
     public void Notify(NotifyIcon icon, string text, ToolTipIcon kind) {
