@@ -5,7 +5,15 @@ Split: **BACKEND-ONLY** (one .NET developer; the Web does not change) · UX spec
 ADR: none (decisions go in `CLAUDE.md`).
 
 "Verified" means tried with a WinForms prototype of another identity (118 MB, packed with `vpk` 1.2.161, installed with `Setup.exe`, a local HTTP server that
-imitates GitHub). "Source" means read in the code of Velopack 1.2.161. The flow was not tried in the Tray itself, nor with an installation from the `.msi`.
+imitates GitHub). "Source" means read in the code of Velopack 1.2.161. The prototype did not try the flow in the Tray itself; the local update below did.
+
+**Local update of the Tray** (throwaway clone with another identity, `Setup.exe`, a local HTTP server as the source; real dialogs, `Update.exe` and Web), 12 scenarios, all as expected:
+no server; refused; cancelled during the download; cut connection; `backups` as a file; Tray closed and reopened after a failed copy (old version, package not downloaded again);
+a file of `current` held (old version back after 17 s, with the failure message); success with the Web running (11 s, same collection and preferences, one new `.bkp`, one entry in the installed programs);
+up to date; a delta of 216 KB with the Web stopped (16 s); Windows closing the Tray during the download (no copy, no installation); development run.
+It showed that the message after an update said that open pages had stopped also when the Web had been stopped; hence `Update_PagesReopen`, added after the test.
+
+Not tried: the real GitHub releases, an installation from the `.msi`, and the uninstallation through `msiexec` after an update.
 
 ## The update, in this order
 
