@@ -37,7 +37,7 @@ foreach ($correction in
     "``InstallExecuteSequence`` WHERE ``Action`` = 'SetQuietDefaultInstallFolder' AND ``Condition`` = 'NOT VELOPACK_INSTALLDIR AND (Installed OR UILevel<5)'") {
     $view = $database.OpenView("SELECT * FROM $correction")
     $view.Execute()
-    if (-not $view.Fetch()) { throw "This .msi could delete the data of the user. Not corrected: $correction" }
+    if (-not $view.Fetch()) { throw "The .msi was not corrected: $correction" }
 }
 ```
 
@@ -76,6 +76,18 @@ tried in the investigation.
 
 velopack#1004 is **not expected** in 3 and 4. The entry stays when it has a value that the `.msi` did not write (read in the correction, velopack#1012), and the update from the tray only changes `DisplayVersion`, which the `.msi`
 writes. If it does show, the applications and the data are not affected: record it, and tell the user to uninstall the old version before running the new `.msi`.
+
+## Result of the checks
+
+Done on Windows with the real `build/pack.ps1` of the branch and a test identity.
+
+- **1**: `pack.ps1` ran twice in clones, with the three values right. The failures were run on the part of the script after `vpk`, not on the whole script: each left no `.msi`.
+- **2**: the wizard installed in `app`, the Tray ran from `app\current`, and both shortcuts pointed to `app`. A `/qn` uninstallation kept data and backups.
+- **3**: after the update from the tray (still the old folder), the new `.msi` removed the old folder and left one entry at `app`, with every file of the package. The same search had the same result. Data, logs and backups were compared by size and time.
+- **4**: after an update from the tray, the uninstallation left no `app`, shortcuts or entry: velopack#1004 did not show. Index and backups had the same hashes.
+- **5**: installing again over the kept data gave the same search result without indexing again.
+- A newer `.msi` over `app`, with InfoPhoenix open and `/qn`, stayed in `app` with one entry, and the index and backups had the same hashes.
+- With InfoPhoenix open, the wizard shows the "Files in Use" page of Windows Installer. Closing the applications worked; the option that needs a restart was not tried.
 
 ## Risks
 
