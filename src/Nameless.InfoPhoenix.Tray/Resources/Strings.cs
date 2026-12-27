@@ -96,6 +96,8 @@ internal static class Strings {
 
     public static string UpdateDownloadFailed => Manager.GetString("Update_DownloadFailed")!;
 
+    public static string UpdateTitle => Manager.GetString("Update_Title")!;
+
     public static string UpdateInProgress => Manager.GetString("Update_InProgress")!;
 
     public static string UpdateInProgressIcon => Manager.GetString("Update_InProgressIcon")!;

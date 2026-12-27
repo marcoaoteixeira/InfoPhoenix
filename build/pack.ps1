@@ -36,7 +36,8 @@ Copy-Item artifacts/tray/* artifacts/app -Recurse -Force
 $msi = "$PWD\artifacts\releases\Nameless.InfoPhoenix-win.msi"
 try {
     # Never "InfoPhoenix": the uninstall also deletes %LOCALAPPDATA%\<package id>, and that would be the data folder.
-    dotnet vpk pack --packId Nameless.InfoPhoenix --packTitle InfoPhoenix --packAuthors 'Marco Teixeira' `
+    # --aumid: Windows shows this id as the sender of the notifications, so it is the plain name, not "Company.Product".
+    dotnet vpk pack --packId Nameless.InfoPhoenix --packTitle InfoPhoenix --aumid InfoPhoenix --packAuthors 'Marco Teixeira' `
         --packVersion $Version --packDir artifacts/app --mainExe Nameless.InfoPhoenix.Tray.exe --runtime win-x64 `
         --icon resources/icons/application.ico --noPortable `
         --msi --instLocation PerUser --instConclusion resources/installer/conclusion.txt `

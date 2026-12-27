@@ -291,7 +291,7 @@ internal sealed class TrayApplicationContext : ApplicationContext {
 
         var wasRunning = _webProcess.IsRunning;
         _notifyIcon.Text = Strings.UpdateInProgressIcon;
-        Notify(Strings.UpdateInProgress, ToolTipIcon.Info);
+        Notify(Strings.UpdateInProgress, ToolTipIcon.Info, Strings.UpdateTitle);
         await StopWebAsync();
 
         try {
@@ -515,8 +515,8 @@ internal sealed class TrayApplicationContext : ApplicationContext {
         }
     }
 
-    private void Notify(string text, ToolTipIcon icon) {
-        _desktop.Notify(_notifyIcon, text, icon);
+    private void Notify(string text, ToolTipIcon icon, string title = "InfoPhoenix") {
+        _desktop.Notify(_notifyIcon, title, text, icon);
     }
 
     // What the user is told at the end of an operation, and whether a page opens after that.

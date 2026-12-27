@@ -93,6 +93,7 @@ Antes de atualizar, uma cópia do banco de dados será salva na pasta "backups".
   <data name="Update_DownloadFailed" xml:space="preserve"><value>Não foi possível baixar a atualização. Nada foi alterado.
 
 Verifique a conexão com a internet e se há espaço livre, e tente de novo. Os detalhes estão em "Ver logs da aplicação", "Tray".</value></data>
+  <data name="Update_Title" xml:space="preserve"><value>Atualização do InfoPhoenix</value></data>
   <data name="Update_InProgress" xml:space="preserve"><value>Atualizando o InfoPhoenix. Ele fechará por alguns instantes. Uma mensagem avisará quando terminar.</value></data>
   <data name="Update_InProgressIcon" xml:space="preserve"><value>InfoPhoenix – atualizando</value></data>
   <data name="Update_NotSaved" xml:space="preserve"><value>O InfoPhoenix não foi atualizado, porque não foi possível salvar antes uma cópia do banco de dados na pasta "backups". Nada foi alterado.

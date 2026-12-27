@@ -94,7 +94,7 @@ public sealed partial class TrayApplicationContextTests {
         Assert.True(webProcess.IsRunning);
         Assert.Contains(requests, line => line.StartsWith("POST /api/control/restore-files", StringComparison.Ordinal));
         PumpUntil(() => _desktop.Opened.Count == 1);
-        Assert.Equal([("Restaurando o banco de dados. Isto pode levar alguns minutos. Uma mensagem avisará quando terminar.",
+        Assert.Equal([("InfoPhoenix", "Restaurando o banco de dados. Isto pode levar alguns minutos. Uma mensagem avisará quando terminar.",
                        ToolTipIcon.Info)], _desktop.Balloons);
         AssertIdle(context);
     }
