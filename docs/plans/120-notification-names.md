@@ -16,8 +16,8 @@ Add `--aumid InfoPhoenix` to `vpk pack`, after `--packTitle InfoPhoenix`, and th
   shortcuts, and Microsoft asks for the same id in the process and in the shortcuts. The option gives one id to both.
 - **The form of the id**: Microsoft documents `CompanyName.ProductName`, at most 128 characters and no spaces. Windows does not enforce the first part: a plain
   name worked in the tests of the ticket. The cost is that another application with the id `InfoPhoenix` would be taken for this one.
-- **Shortcuts**: those of the `.msi` have no id until the first update, as today. The sender does not depend on them: it comes from the id of the process. After
-  an update they have the same id, and their name is also `InfoPhoenix`. Velopack also corrects the ones pinned to the taskbar.
+- **Shortcuts**: those of the `.msi` have no id until the first update, as today; until then the sender is the id of the process. After an update the shortcuts have the same id,
+  and Windows shows the name and the icon of the Start menu shortcut, which is also `InfoPhoenix`. Velopack also corrects the ones pinned to the taskbar.
 
 ## Tray
 
@@ -55,7 +55,15 @@ With the real `pack.ps1` in a clone, two versions, and a test identity: package 
 
 In 3 the notification can be gone in a moment, because the Tray closes: start the reading before clicking "OK", and use a large database, whose copy takes some seconds.
 
+## Result of the check
+
+- Done on Windows 11 with the real `pack.ps1` and a test identity, from 0.1.0 to 0.2.0; both packages had the id in `shortcutAumid`.
+- Before the update the sender was the id and the title "InfoPhoenix"; the update notification had the title "Atualização do InfoPhoenix", with no icon beside the sender.
+- After the update both shortcuts had the id; the sender was the name of the Start menu shortcut, with the application's icon.
+- Uninstalling removed the application, the shortcuts and the entry, and kept data, logs and backups.
+- Not tried: an installation whose shortcuts already have the old id `velopack.Nameless.InfoPhoenix`.
+
 ## Risks
 
-- The sender after an update (check 4) was not seen yet: a Start menu shortcut then has the id, and Windows may take the name and the icon from it.
+- Settled (check 4): after an update Windows takes the sender's name and icon from the Start menu shortcut. In the real package its name and the id are both `InfoPhoenix`.
 - The first update to this version still shows the old sender and title, and notification settings of the old sender are not kept (ticket).
