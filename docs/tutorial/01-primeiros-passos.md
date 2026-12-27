@@ -2,6 +2,28 @@
 
 [Índice](README.md) · Próximo: [Pesquisar](02-pesquisar.md)
 
+## Instalar o InfoPhoenix
+
+1. Abra a página de [versões](https://github.com/marcoaoteixeira/InfoPhoenix/releases/latest) e baixe o arquivo
+   **`InfoPhoenix-win.msi`**.
+2. Abra o arquivo e siga o instalador. Não é preciso ser administrador do computador.
+
+O Windows pode mostrar um aviso de segurança ao abrir o arquivo, porque o instalador não tem assinatura digital. Continue só se
+você o baixou da página acima.
+
+Tudo fica na pasta `%LOCALAPPDATA%\InfoPhoenix`:
+
+| Pasta | O que tem |
+|---|---|
+| `app` | O programa |
+| `data` | As coleções, as cópias dos documentos, o índice da pesquisa e as configurações |
+| `logs` | Os [logs](04-logs.md) |
+| `backups` | Os [backups](05-backup-e-restauracao.md) |
+
+> [!WARNING]
+> **Não guarde nada na pasta `app`**: ela é apagada inteira quando o InfoPhoenix é desinstalado. As outras três continuam no
+> computador, e os seus dados voltam a aparecer se você instalar de novo.
+
 ## Iniciar o InfoPhoenix
 
 1. Abra o **InfoPhoenix** pelo menu Iniciar ou pelo atalho da área de trabalho. Nenhuma janela aparece: ele fica na área

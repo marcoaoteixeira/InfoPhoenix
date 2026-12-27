@@ -14,6 +14,7 @@ Ele tem duas partes, e os nomes delas aparecem em alguns menus:
 ## Conteúdo
 
 1. [Primeiros passos](01-primeiros-passos.md)
+   - [Instalar o InfoPhoenix](01-primeiros-passos.md#instalar-o-infophoenix)
    - [Iniciar o InfoPhoenix](01-primeiros-passos.md#iniciar-o-infophoenix)
    - [Criar uma coleção de documentos](01-primeiros-passos.md#criar-uma-coleção-de-documentos)
    - [Indexar a coleção](01-primeiros-passos.md#indexar-a-coleção)
@@ -37,4 +38,4 @@ Ele tem duas partes, e os nomes delas aparecem em alguns menus:
    - [Atualizar o InfoPhoenix](06-atualizar-e-fechar.md#atualizar-o-infophoenix)
    - [Fechar o InfoPhoenix](06-atualizar-e-fechar.md#fechar-o-infophoenix)
 
-> As imagens são da versão 0.2.1, com documentos, pastas e números de versão de exemplo.
+> Este tutorial vale para a versão 3.0.0. As imagens são da versão 0.2.1, que tem as mesmas telas, com documentos, pastas e números de versão de exemplo.
