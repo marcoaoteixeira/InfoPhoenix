@@ -194,7 +194,7 @@ public sealed partial class TrayApplicationContextTests {
         Assert.Empty(_desktop.Messages);
         Assert.Empty(_desktop.Opened);
         Assert.Equal(["Baixando a versão 1.3.0"], _desktop.Progresses);
-        Assert.Equal([("Atualizando o InfoPhoenix. Ele fechará por alguns instantes. Uma mensagem avisará quando terminar.",
+        Assert.Equal([("Atualização do InfoPhoenix", "Atualizando o InfoPhoenix. Ele fechará por alguns instantes. Uma mensagem avisará quando terminar.",
                        ToolTipIcon.Info)], _desktop.Balloons);
         var log = ReadTrayLog();
         Assert.Contains("Checking for updates.", log, StringComparison.Ordinal);

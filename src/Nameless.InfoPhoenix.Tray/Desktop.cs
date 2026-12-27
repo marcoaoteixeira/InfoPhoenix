@@ -86,8 +86,8 @@ internal sealed class Desktop : IDesktop {
     }
 
     /// <inheritdoc />
-    public void Notify(NotifyIcon icon, string text, ToolTipIcon kind) {
-        icon.ShowBalloonTip(timeout: 5000, "InfoPhoenix", text, kind);
+    public void Notify(NotifyIcon icon, string title, string text, ToolTipIcon kind) {
+        icon.ShowBalloonTip(timeout: 5000, title, text, kind);
     }
 
     /// <inheritdoc />

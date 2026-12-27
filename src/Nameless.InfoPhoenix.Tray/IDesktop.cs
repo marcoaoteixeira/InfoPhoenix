@@ -33,7 +33,7 @@ internal interface IDesktop {
     /// <summary>
     ///     Shows a balloon of the tray icon.
     /// </summary>
-    void Notify(NotifyIcon icon, string text, ToolTipIcon kind);
+    void Notify(NotifyIcon icon, string title, string text, ToolTipIcon kind);
 
     /// <summary>
     ///     Opens a URL or a file with the program the user chose for it.

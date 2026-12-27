@@ -27,7 +27,7 @@ internal sealed class FakeDesktop : IDesktop {
 
     public List<string> Opened { get; } = [];
 
-    public List<(string Text, ToolTipIcon Kind)> Balloons { get; } = [];
+    public List<(string Title, string Text, ToolTipIcon Kind)> Balloons { get; } = [];
 
     public string? ChooseFolder(string title, string initialFolder) {
         FolderRequests.Add((title, initialFolder));
@@ -59,8 +59,8 @@ internal sealed class FakeDesktop : IDesktop {
         token.ThrowIfCancellationRequested();
     }
 
-    public void Notify(NotifyIcon icon, string text, ToolTipIcon kind) {
-        Balloons.Add((text, kind));
+    public void Notify(NotifyIcon icon, string title, string text, ToolTipIcon kind) {
+        Balloons.Add((title, text, kind));
     }
 
     public void Open(string target) {
