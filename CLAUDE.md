@@ -118,6 +118,8 @@ two projects, but the lessons still apply:
   tests, packs with [Velopack](https://velopack.io/) and creates the GitHub release. The tag gives the version of the
   installer and of both applications. The only installer offered is the `.msi` (per user, no administrator rights);
   there are no pre-release versions and no code signing. Never use a version twice.
+  `build/pack.ps1` names the files `InfoPhoenix-*` (the package id does not change), and `FileName` in
+  `releases.win.json` must be the name of the package: with another one, the update fails.
 - **Updates** (#73): Velopack updates the Tray and the Web together, from the GitHub releases, so both always have the
   same version and share one copy of .NET. Use `UpdateManager`; do not download and run the `.msi`: with Velopack
   1.2.161, a newer `.msi` over an older one can leave a ghost entry in the installed programs after a later uninstall
