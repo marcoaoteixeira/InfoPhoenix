@@ -30,10 +30,12 @@ Copy-Item artifacts/tray/* artifacts/app -Recurse -Force
 # upgrade: that is the data folder. It also deletes [INSTALLFOLDER], which is only set on installation: on uninstall it
 # would be <drive>:\InfoPhoenix, whatever is in it. The shortcuts would show "[MsiDesktopShortcutDescription]" as their
 # description.
+# It installs in %LOCALAPPDATA%\<package id>: this changes it to a folder inside the data folder. It must be a
+# subfolder, because the uninstall deletes all of it.
 # The packing is inside the "try": vpk can fail after it has written the .msi, which then has none of these corrections.
 $msi = "$PWD\artifacts\releases\Nameless.InfoPhoenix-win.msi"
 try {
-    # --packId is the folder in %LOCALAPPDATA% that is deleted on uninstall: never "InfoPhoenix", where the data is.
+    # Never "InfoPhoenix": the uninstall also deletes %LOCALAPPDATA%\<package id>, and that would be the data folder.
     dotnet vpk pack --packId Nameless.InfoPhoenix --packTitle InfoPhoenix --packAuthors 'Marco Teixeira' `
         --packVersion $Version --packDir artifacts/app --mainExe Nameless.InfoPhoenix.Tray.exe --runtime win-x64 `
         --icon resources/icons/application.ico --noPortable `
@@ -44,22 +46,24 @@ try {
     $installer = New-Object -ComObject WindowsInstaller.Installer
     $database = $installer.OpenDatabase($msi, 1)
     $database.OpenView("UPDATE ``Property`` SET ``Value`` = 'Nameless.InfoPhoenix' WHERE ``Property`` = 'RustAppId'").Execute()
+    $database.OpenView("UPDATE ``Property`` SET ``Value`` = 'InfoPhoenix\app' WHERE ``Property`` = 'ApplicationFolderName'").Execute()
     $database.OpenView("UPDATE ``Shortcut`` SET ``Description`` = 'InfoPhoenix'").Execute()
     $database.OpenView("UPDATE ``InstallExecuteSequence`` SET ``Condition`` = 'NOT VELOPACK_INSTALLDIR AND (Installed OR UILevel<5)' WHERE ``Action`` = 'SetQuietDefaultInstallFolder'").Execute()
     $database.Commit()
 
-    $view = $database.OpenView("SELECT ``Value`` FROM ``Property`` WHERE ``Property`` = 'RustAppId' AND ``Value`` = 'Nameless.InfoPhoenix'")
-    $view.Execute()
-    if (-not $view.Fetch()) { throw 'Uninstalling with this .msi would delete the data of the user.' }
-
-    $view = $database.OpenView("SELECT ``Condition`` FROM ``InstallExecuteSequence`` WHERE ``Action`` = 'SetQuietDefaultInstallFolder'")
-    $view.Execute()
-    $row = $view.Fetch()
-    if (-not $row -or $row.StringData(1) -notlike '*Installed OR*') { throw 'Uninstalling with this .msi could delete a folder of the user.' }
+    # An UPDATE that finds no row does not fail, so the corrections are read back.
+    foreach ($correction in
+        "``Property`` WHERE ``Property`` = 'RustAppId' AND ``Value`` = 'Nameless.InfoPhoenix'",
+        "``Property`` WHERE ``Property`` = 'ApplicationFolderName' AND ``Value`` = 'InfoPhoenix\app'",
+        "``InstallExecuteSequence`` WHERE ``Action`` = 'SetQuietDefaultInstallFolder' AND ``Condition`` = 'NOT VELOPACK_INSTALLDIR AND (Installed OR UILevel<5)'") {
+        $view = $database.OpenView("SELECT * FROM $correction")
+        $view.Execute()
+        if (-not $view.Fetch()) { throw "The .msi was not corrected: $correction" }
+    }
 }
 catch {
     # The database is still open: the file cannot be deleted before the COM objects are gone.
-    $row = $view = $database = $installer = $null
+    $view = $database = $installer = $null
     [GC]::Collect()
     [GC]::WaitForPendingFinalizers()
     if (Test-Path $msi) { Remove-Item $msi -Force }

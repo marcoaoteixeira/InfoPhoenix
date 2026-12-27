@@ -128,18 +128,23 @@ two projects, but the lessons still apply:
 - **Install layout**:
 
   ```
-  %LOCALAPPDATA%\Nameless.InfoPhoenix\current\   Tray and Web (replaced by the installer and by updates)
   %LOCALAPPDATA%\InfoPhoenix\
+  ├─ app\       Tray and Web (replaced by the installer and by updates)
   ├─ data\      SQLite database, Lucene index, ui-preferences.json
   ├─ logs\      daily logs (Serilog): tray-*.log (Tray), web-*.log (Web)
   └─ backups\   database backups
   ```
 
+  An update keeps the folder of the installation: 0.2.1 or older (installed in `%LOCALAPPDATA%\Nameless.InfoPhoenix`)
+  moves to `app` only with the new `.msi`.
+
 - **The package id is never `InfoPhoenix`**: uninstalling deletes `%LOCALAPPDATA%\<package id>`, and that folder has
   the data and the backups.
 - **The `.msi` is only made by `build/pack.ps1`**: the one that `vpk` 1.2.161 writes deletes, on uninstall and on
-  upgrade, `%LOCALAPPDATA%\<title>` (the data folder) and `<drive>:\InfoPhoenix`. The script corrects both, and deletes
-  the `.msi` if it cannot. Check this when Velopack is updated.
+  upgrade, `%LOCALAPPDATA%\<title>` (the data folder) and `<drive>:\InfoPhoenix`. It also installs in
+  `%LOCALAPPDATA%\<package id>`; the script changes that to `InfoPhoenix\app`, always a subfolder of the data folder,
+  because the uninstall deletes all of it. The script corrects the three values, and deletes the `.msi` if it cannot.
+  Check them when Velopack is updated.
 
 ## Open decisions
 
