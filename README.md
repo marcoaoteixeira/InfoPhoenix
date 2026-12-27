@@ -9,6 +9,11 @@ Esse é o repositório de código do InfoPhoenix, uma nova implementação do an
 
 O instalador `.msi` não exige permissão de administrador nem o .NET instalado.
 
+## Como Usar :book:
+
+Veja o [tutorial](docs/tutorial/README.md): coleções, pesquisa, configurações,
+logs, backup, restauração e atualização.
+
 ## Tecnologia :computer:
 
 A grande diferença dessa nova implementação é o runtime utilizado. Na
