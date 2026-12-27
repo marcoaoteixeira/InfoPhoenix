@@ -58,7 +58,7 @@ try {
         "``InstallExecuteSequence`` WHERE ``Action`` = 'SetQuietDefaultInstallFolder' AND ``Condition`` = 'NOT VELOPACK_INSTALLDIR AND (Installed OR UILevel<5)'") {
         $view = $database.OpenView("SELECT * FROM $correction")
         $view.Execute()
-        if (-not $view.Fetch()) { throw "This .msi could delete the data of the user. Not corrected: $correction" }
+        if (-not $view.Fetch()) { throw "The .msi was not corrected: $correction" }
     }
 }
 catch {
