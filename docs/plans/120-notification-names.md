@@ -50,7 +50,7 @@ With the real `pack.ps1` in a clone, two versions, and a test identity: package 
 | 1 | `sq.version` inside both packages. | `shortcutAumid` is the test id. |
 | 2 | Install the `.msi` 0.1.0 and make a backup. | Sender: the test id. Title: "InfoPhoenix". |
 | 3 | Update to 0.2.0 from the tray. | Same sender. Title: "Atualização do InfoPhoenix". |
-| 4 | In 0.2.0, make a backup. | As in 2. Both shortcuts now have the test id, and the notification still has an icon. |
+| 4 | In 0.2.0, make a backup. | Title: "InfoPhoenix". Both shortcuts now have the test id, and the notification still has an icon. The Start menu shortcut has the id, so Windows may show its name (the test title) as the sender: the test id and the test title are both right, `velopack.<package id>` is wrong. |
 | 5 | Uninstall. | Nothing left but the data. Delete the test data and `HKCU\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings\<test id>`. |
 
 In 3 the notification can be gone in a moment, because the Tray closes: start the reading before clicking "OK", and use a large database, whose copy takes some seconds.
