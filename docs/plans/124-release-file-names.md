@@ -71,3 +71,13 @@ In a throwaway clone with a test identity: package id, title, `--aumid`, folder 
 ## Risk
 
 A new version of Velopack may write other names. When it is updated, repeat checks 1 and 2.
+
+## Result of the check
+
+2026-12-27, real `build/pack.ps1` with a test identity: 0.1.0 packed with the script of `main`, 0.2.0 with the one of the branch. All five checks passed.
+
+- A dummy `.msi` with the new name was replaced, the 0.1.0 package stayed as it was, and each `FileName` matched its file, hash and size.
+- The installed 0.1.0 updated from the tray to 0.2.0 with the delta only, and only the new package stayed in `packages`.
+- With a wrong correction, the whole script failed and left no `.msi`. Its packages keep the old names, as expected.
+
+Not tried: an update from the real GitHub releases (the source was a local HTTP server), and `vpk download github` of a release with the new names.
