@@ -72,4 +72,35 @@ Para restaurar, use "Restaurar banco de dados" outra vez. Se a pesquisa não enc
   <data name="Restore_UndoFailed" xml:space="preserve"><value>A restauração falhou, e ainda não foi possível voltar aos dados de antes dela. O InfoPhoenix tentará de novo quando você clicar em "Abrir InfoPhoenix".
 
 Os detalhes estão em "Ver logs da aplicação", "Tray".</value></data>
+  <data name="Tray_Update" xml:space="preserve"><value>Verificar atualizações</value></data>
+  <data name="Update_NotAvailable" xml:space="preserve"><value>As atualizações só funcionam no InfoPhoenix instalado pelo instalador.</value></data>
+  <data name="Update_UpToDate" xml:space="preserve"><value>O InfoPhoenix está atualizado.
+
+Versão instalada: {0}</value></data>
+  <data name="Update_CheckFailed" xml:space="preserve"><value>Não foi possível verificar se há uma nova versão. Nada foi alterado.
+
+Verifique a conexão com a internet e tente de novo mais tarde. Os detalhes estão em "Ver logs da aplicação", "Tray".</value></data>
+  <data name="Update_Confirm" xml:space="preserve"><value>Há uma nova versão do InfoPhoenix.
+
+Versão instalada: {0}
+Nova versão: {1}
+
+Atualizar agora? O InfoPhoenix fechará por alguns instantes e abrirá de novo sozinho. Se houver uma indexação em andamento, ela será interrompida.
+
+Antes de atualizar, uma cópia do banco de dados será salva na pasta "backups".</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>Baixando a versão {0}</value></data>
+  <data name="Update_Cancel" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="Update_DownloadFailed" xml:space="preserve"><value>Não foi possível baixar a atualização. Nada foi alterado.
+
+Verifique a conexão com a internet e se há espaço livre, e tente de novo. Os detalhes estão em "Ver logs da aplicação", "Tray".</value></data>
+  <data name="Update_InProgress" xml:space="preserve"><value>Atualizando o InfoPhoenix. Ele fechará por alguns instantes. Uma mensagem avisará quando terminar.</value></data>
+  <data name="Update_InProgressIcon" xml:space="preserve"><value>InfoPhoenix – atualizando</value></data>
+  <data name="Update_NotSaved" xml:space="preserve"><value>O InfoPhoenix não foi atualizado, porque não foi possível salvar antes uma cópia do banco de dados na pasta "backups". Nada foi alterado.
+
+Verifique se há espaço livre. Os detalhes estão em "Ver logs da aplicação", "Tray".</value></data>
+  <data name="Update_Failed" xml:space="preserve"><value>Não foi possível instalar a atualização. O InfoPhoenix continua na versão {0}, com os mesmos dados.
+
+Tente de novo mais tarde. Os detalhes estão em "Ver logs da aplicação", "Tray".</value></data>
+  <data name="Update_PagesReopen" xml:space="preserve"><value>Uma nova página será aberta ao fechar esta mensagem. Se havia páginas do InfoPhoenix abertas, feche-as: elas pararam de funcionar.</value></data>
+  <data name="Update_Succeeded" xml:space="preserve"><value>O InfoPhoenix foi atualizado para a versão {0}.</value></data>
 </root>

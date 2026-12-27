@@ -79,4 +79,32 @@ internal static class Strings {
     public static string RestoreUndone => Manager.GetString("Restore_Undone")!;
 
     public static string RestoreUndoFailed => Manager.GetString("Restore_UndoFailed")!;
+
+    public static string TrayUpdate => Manager.GetString("Tray_Update")!;
+
+    public static string UpdateNotAvailable => Manager.GetString("Update_NotAvailable")!;
+
+    public static string UpdateUpToDate => Manager.GetString("Update_UpToDate")!;
+
+    public static string UpdateCheckFailed => Manager.GetString("Update_CheckFailed")!;
+
+    public static string UpdateConfirm => Manager.GetString("Update_Confirm")!;
+
+    public static string UpdateDownloading => Manager.GetString("Update_Downloading")!;
+
+    public static string UpdateCancel => Manager.GetString("Update_Cancel")!;
+
+    public static string UpdateDownloadFailed => Manager.GetString("Update_DownloadFailed")!;
+
+    public static string UpdateInProgress => Manager.GetString("Update_InProgress")!;
+
+    public static string UpdateInProgressIcon => Manager.GetString("Update_InProgressIcon")!;
+
+    public static string UpdateNotSaved => Manager.GetString("Update_NotSaved")!;
+
+    public static string UpdateFailed => Manager.GetString("Update_Failed")!;
+
+    public static string UpdatePagesReopen => Manager.GetString("Update_PagesReopen")!;
+
+    public static string UpdateSucceeded => Manager.GetString("Update_Succeeded")!;
 }

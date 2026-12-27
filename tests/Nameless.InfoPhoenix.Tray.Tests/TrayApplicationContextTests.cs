@@ -76,6 +76,7 @@ public sealed partial class TrayApplicationContextTests : IDisposable {
                               Assert.Equal("Ver logs da aplicação", item.Text);
                               Assert.Equal(["Web", "Tray"], SubItems(item).Select(subItem => subItem.Text));
                           },
+                          item => Assert.Equal("Verificar atualizações", item.Text),
                           item => Assert.IsType<ToolStripSeparator>(item),
                           item => Assert.Equal("Fazer backup do banco de dados", item.Text),
                           item => Assert.Equal("Restaurar banco de dados", item.Text),
@@ -102,7 +103,7 @@ public sealed partial class TrayApplicationContextTests : IDisposable {
     public void ViewLog_WhenThereIsNoLogFile_ThenTheTrayLogRecordsItsPrefix(string item, string prefix) {
         // arrange: an empty logs folder, so no file can be opened by a real program, whatever the prefix
         var empty = new AppPaths(Path.Combine(_directory, "empty"));
-        using var context = new TrayApplicationContext("web.exe", empty, _desktop, _logger);
+        using var context = new TrayApplicationContext("web.exe", empty, _desktop, _updater, _logger);
         var logs = MenuItems(context).Single(menuItem => menuItem.Text == "Ver logs da aplicação");
 
         // act
@@ -507,7 +508,7 @@ public sealed partial class TrayApplicationContextTests : IDisposable {
     }
 
     private TrayApplicationContext CreateContext(string webPath) {
-        return new TrayApplicationContext(webPath, _paths, _desktop, _logger);
+        return new TrayApplicationContext(webPath, _paths, _desktop, _updater, _logger);
     }
 
     private string ReadTrayLog() {

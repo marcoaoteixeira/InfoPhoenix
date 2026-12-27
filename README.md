@@ -27,7 +27,7 @@ Principais tecnologias utilizadas:
 * PdfPig para leitura de arquivos `.pdf`
 * Microsoft Word instalado, para leitura de arquivos `.doc` e `.rtf`
 * Serilog para os logs
-* Velopack para o instalador
+* Velopack para o instalador e as atualizações
 * xUnit para testes
 
 ## Contribuições :raising_hand:

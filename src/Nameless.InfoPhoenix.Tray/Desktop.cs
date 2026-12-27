@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Nameless.InfoPhoenix.Tray.Resources;
 
 namespace Nameless.InfoPhoenix.Tray;
 
@@ -43,6 +44,45 @@ internal sealed class Desktop : IDesktop {
         using var owner = new Form { TopMost = true };
 
         MessageBox.Show(owner, text, "InfoPhoenix", MessageBoxButtons.OK, icon);
+    }
+
+    /// <inheritdoc />
+    public async Task ShowProgress(string text, Func<IProgress<int>, CancellationToken, Task> operation) {
+        using var owner = new Form { TopMost = true };
+        using var cancellation = new CancellationTokenSource();
+        var bar = new TaskDialogProgressBar();
+        var page = new TaskDialogPage {
+            Caption = "InfoPhoenix",
+            Heading = text,
+            ProgressBar = bar,
+            AllowCancel = true,
+            Buttons = { new TaskDialogButton(Strings.UpdateCancel) }
+        };
+        var progress = new Progress<int>(percent => bar.Value = percent);
+        var task = Task.CompletedTask;
+
+        page.Created += async (_, _) => {
+            task = Run();
+            await Task.WhenAny(task); // its failure is thrown below
+            page.BoundDialog?.Close();
+        };
+
+        TaskDialog.ShowDialog(owner, page);
+
+        if (!task.IsCompleted) {
+            cancellation.Cancel();
+        }
+
+        await task;
+        // Velopack can finish the package after the cancellation, without an exception.
+        cancellation.Token.ThrowIfCancellationRequested();
+
+        return;
+
+        // An operation that throws at once must also close the window.
+        async Task Run() {
+            await operation(progress, cancellation.Token);
+        }
     }
 
     /// <inheritdoc />

@@ -1,5 +1,6 @@
 using Nameless.InfoPhoenix.Tray.Logging;
 using Nameless.InfoPhoenix.Tray.Resources;
+using Nameless.InfoPhoenix.Tray.Updates;
 using Velopack;
 
 namespace Nameless.InfoPhoenix.Tray;
@@ -12,9 +13,10 @@ internal static class Program {
     ///     The main entry point for the application.
     /// </summary>
     [STAThread]
-    private static void Main() {
+    private static void Main(string[] args) {
         // First: the installer also runs the Tray with "--veloapp-*" arguments, and then this call ends the process.
-        VelopackApp.Build().Run();
+        // A downloaded update is only installed by the Tray, after the copy of the database.
+        VelopackApp.Build().SetAutoApplyOnStartup(false).Run();
 
         ApplicationConfiguration.Initialize();
 
@@ -36,10 +38,22 @@ internal static class Program {
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
             logger.Fatal(e.ExceptionObject as Exception, "The Tray crashed.");
 
-        using var context = new TrayApplicationContext(
-            ResolveWebPath(Environment.GetEnvironmentVariable("INFOPHOENIX_WEB_PATH")), paths, new Desktop(), logger);
+        var webPath = ResolveWebPath(Environment.GetEnvironmentVariable("INFOPHOENIX_WEB_PATH"));
+        using var context = new TrayApplicationContext(webPath, paths, new Desktop(), new Updater(), logger);
+
+        if (UpdatedVersion(args) is { } version) {
+            context.ReportUpdate(version);
+        }
 
         Application.Run(context);
+    }
+
+    /// <summary>
+    ///     The version that the Tray of the previous version said it was installing; <c>null</c> on any other start.
+    /// </summary>
+    internal static string? UpdatedVersion(string[] args) {
+        // A contract between versions, which must stay: see Updater.InstallAfterExit.
+        return args is ["--updated", var version] ? version : null;
     }
 
     /// <summary>
