@@ -33,7 +33,7 @@ Copy-Item artifacts/tray/* artifacts/app -Recurse -Force
 # It installs in %LOCALAPPDATA%\<package id>: this changes it to a folder inside the data folder. It must be a
 # subfolder, because the uninstall deletes all of it.
 # The packing is inside the "try": vpk can fail after it has written the .msi, which then has none of these corrections.
-$msi = "$PWD\artifacts\releases\Nameless.InfoPhoenix-win.msi"
+$msi = "$PWD\artifacts\releases\InfoPhoenix-win.msi"
 try {
     # Never "InfoPhoenix": the uninstall also deletes %LOCALAPPDATA%\<package id>, and that would be the data folder.
     # --aumid: Windows shows this id as the sender of the notifications, so it is the plain name, not "Company.Product".
@@ -43,6 +43,7 @@ try {
         --msi --instLocation PerUser --instConclusion resources/installer/conclusion.txt `
         --outputDir artifacts/releases
     Assert-Success
+    Move-Item artifacts/releases/Nameless.InfoPhoenix-win.msi $msi -Force
 
     $installer = New-Object -ComObject WindowsInstaller.Installer
     $database = $installer.OpenDatabase($msi, 1)
@@ -67,6 +68,11 @@ catch {
     $view = $database = $installer = $null
     [GC]::Collect()
     [GC]::WaitForPendingFinalizers()
-    if (Test-Path $msi) { Remove-Item $msi -Force }
+    Remove-Item artifacts/releases/*.msi -Force -ErrorAction Ignore
     throw
 }
+
+# vpk names the files after the package id. The update downloads a package by its "FileName", so both change together.
+Get-ChildItem artifacts/releases -Filter "Nameless.InfoPhoenix-$Version-*.nupkg" | Rename-Item -NewName { $_.Name.Replace('Nameless.', '') }
+$index = "$PWD\artifacts\releases\releases.win.json"
+[IO.File]::WriteAllText($index, [IO.File]::ReadAllText($index).Replace("Nameless.InfoPhoenix-$Version-", "InfoPhoenix-$Version-"))
