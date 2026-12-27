@@ -19,7 +19,7 @@ $msi = "$PWD\artifacts\releases\InfoPhoenix-win.msi"
 `-Force` replaces the `.msi` of a previous run. In the `catch`, the `if (Test-Path $msi)` line becomes this one, for a failure before or after the new name:
 
 ```powershell
-    Remove-Item artifacts/releases/*.msi -Force
+    Remove-Item artifacts/releases/*.msi -Force -ErrorAction Continue
 ```
 
 **The packages**, at the end of the script, after the `catch`:

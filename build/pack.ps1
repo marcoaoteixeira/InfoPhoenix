@@ -68,7 +68,7 @@ catch {
     $view = $database = $installer = $null
     [GC]::Collect()
     [GC]::WaitForPendingFinalizers()
-    Remove-Item artifacts/releases/*.msi -Force -ErrorAction Ignore
+    Remove-Item artifacts/releases/*.msi -Force -ErrorAction Continue
     throw
 }
 
