@@ -20,7 +20,8 @@ O InfoPhoenix não se atualiza sozinho: você decide quando. É preciso ter inte
 
    ![Janela de progresso do download](imagens/atualizar-baixando.png)
 
-5. O InfoPhoenix fecha, instala a nova versão e abre de novo sozinho. O ícone some por alguns instantes; é normal.
+5. A notificação **Atualização do InfoPhoenix** avisa que a instalação vai começar. O InfoPhoenix fecha, instala a nova versão e
+   abre de novo sozinho. O ícone some por alguns instantes; é normal.
 6. Uma mensagem confirma a nova versão. Ao fechá-la, uma página nova abre.
 
    ![Mensagem de que o InfoPhoenix foi atualizado](imagens/atualizar-concluido.png)

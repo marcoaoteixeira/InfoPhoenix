@@ -74,7 +74,7 @@ Os colchetes vazios no fim dizem que nenhuma coleção teve problema. Outras men
 
 | Mensagem | Significado |
 |---|---|
-| `InfoPhoenix Tray 0.2.1 started.` | O InfoPhoenix foi iniciado, com esta versão. |
+| `InfoPhoenix Tray 3.0.0 started.` | O InfoPhoenix foi iniciado, com esta versão. |
 | `Database backed up to …` | O backup terminou e está neste arquivo. |
 | `InfoPhoenix is up to date.` | Não há versão mais nova. |
 | `Could not open InfoPhoenix.` | O Web não iniciou. Veja também o log do Web. |
